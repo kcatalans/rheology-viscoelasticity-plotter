@@ -581,4 +581,827 @@ if uploaded_file is not None:
             one_hz_row[
                 GP_COL
             ]
-       
+        )
+
+
+        gpp_at_reference_frequency = float(
+            one_hz_row[
+                GPP_COL
+            ]
+        )
+
+
+        st.markdown(
+            "#### Reference values near 1 Hz"
+        )
+
+
+        reference_col1, reference_col2, reference_col3 = st.columns(3)
+
+
+        with reference_col1:
+
+            st.metric(
+                "Measured frequency",
+                f"{measured_reference_frequency:g} Hz"
+            )
+
+
+        with reference_col2:
+
+            st.metric(
+                "G′ near 1 Hz",
+                f"{gp_at_reference_frequency:.2f} Pa"
+            )
+
+
+        with reference_col3:
+
+            st.metric(
+                "G″ near 1 Hz",
+                f"{gpp_at_reference_frequency:.2f} Pa"
+            )
+
+
+        if not abs(
+            measured_reference_frequency - 1.0
+        ) < 1e-9:
+
+            st.info(
+                "The CSV does not contain a point at exactly "
+                "1 Hz. The closest measured frequency "
+                f"({measured_reference_frequency:g} Hz) "
+                "is shown instead."
+            )
+
+
+        # ====================================================
+        # STATISTICAL SUMMARY TABLE
+        # ====================================================
+
+        summary_df = pd.DataFrame(
+            {
+                "Parameter": [
+                    "G′",
+                    "G″"
+                ],
+
+                "Mean (Pa)": [
+                    gp_mean,
+                    gpp_mean
+                ],
+
+                "SD (Pa)": [
+                    gp_sd,
+                    gpp_sd
+                ],
+
+                "Minimum (Pa)": [
+                    gp_min,
+                    gpp_min
+                ],
+
+                "Maximum (Pa)": [
+                    gp_max,
+                    gpp_max
+                ],
+
+                "Value near 1 Hz (Pa)": [
+                    gp_at_reference_frequency,
+                    gpp_at_reference_frequency
+                ]
+            }
+        )
+
+
+        st.markdown(
+            "#### Statistical summary"
+        )
+
+
+        st.dataframe(
+            summary_df.round(3),
+            use_container_width=True,
+            hide_index=True
+        )
+
+
+        # ====================================================
+        # SUGGESTED REPORTING TEXT
+        # ====================================================
+
+        st.markdown(
+            "#### Suggested reporting"
+        )
+
+
+        reporting_text = (
+            f"Across the measured frequency range of "
+            f"{frequency_min:g}–{frequency_max:g} Hz "
+            f"(n = {number_of_points} frequency points), "
+            f"the mean storage modulus G′ was "
+            f"{gp_mean:.2f} ± {gp_sd:.2f} Pa and the mean "
+            f"loss modulus G″ was "
+            f"{gpp_mean:.2f} ± {gpp_sd:.2f} Pa. "
+            f"At {measured_reference_frequency:g} Hz, "
+            f"G′ and G″ were "
+            f"{gp_at_reference_frequency:.2f} Pa and "
+            f"{gpp_at_reference_frequency:.2f} Pa, "
+            f"respectively."
+        )
+
+
+        st.info(
+            reporting_text
+        )
+
+
+        # ====================================================
+        # FREQUENCY ANALYSIS DOWNLOAD
+        # ====================================================
+
+        summary_export_df = (
+            summary_df.copy()
+        )
+
+
+        summary_export_df.insert(
+            1,
+            "Frequency range minimum (Hz)",
+            frequency_min
+        )
+
+
+        summary_export_df.insert(
+            2,
+            "Frequency range maximum (Hz)",
+            frequency_max
+        )
+
+
+        summary_export_df.insert(
+            3,
+            "Number of frequency points",
+            number_of_points
+        )
+
+
+        summary_export_df.insert(
+            4,
+            "Reference frequency (Hz)",
+            measured_reference_frequency
+        )
+
+
+        summary_csv = (
+            summary_export_df
+            .to_csv(index=False)
+            .encode("utf-8")
+        )
+
+
+        st.download_button(
+            label="Download frequency analysis as CSV",
+            data=summary_csv,
+            file_name="frequency_sweep_analysis.csv",
+            mime="text/csv"
+        )
+
+
+    # ========================================================
+    # PLOT SETTINGS
+    # ========================================================
+
+    st.subheader(
+        "Plot settings"
+    )
+
+
+    settings_left, settings_middle, settings_right = st.columns(3)
+
+
+    # ========================================================
+    # TEXT SETTINGS
+    # ========================================================
+
+    with settings_left:
+
+        st.markdown(
+            "#### Text"
+        )
+
+
+        plot_title = st.text_input(
+            "Plot title",
+            default_title
+        )
+
+
+        x_label = st.text_input(
+            "X-axis label",
+            x_label_default
+        )
+
+
+        y_label = st.text_input(
+            "Y-axis label",
+            "Modulus (Pa)"
+        )
+
+
+        show_title = st.checkbox(
+            "Show plot title",
+            value=True
+        )
+
+
+    # ========================================================
+    # AXIS SETTINGS
+    # ========================================================
+
+    with settings_middle:
+
+        st.markdown(
+            "#### Axis scale"
+        )
+
+
+        x_scale = st.selectbox(
+            "X-axis scale",
+            [
+                "Linear",
+                "Logarithmic"
+            ],
+            index=0
+        )
+
+
+        y_scale = st.selectbox(
+            "Y-axis scale",
+            [
+                "Linear",
+                "Logarithmic"
+            ],
+            index=0
+        )
+
+
+        show_grid = st.checkbox(
+            "Show grid",
+            value=False
+        )
+
+
+        show_markers = st.checkbox(
+            "Show data points",
+            value=True
+        )
+
+
+    # ========================================================
+    # CURVE APPEARANCE
+    # ========================================================
+
+    with settings_right:
+
+        st.markdown(
+            "#### Curve appearance"
+        )
+
+
+        # DEFAULT G′ COLOR: BLUE
+        gp_color = st.color_picker(
+            "G′ elastic color",
+            "#0000FF"
+        )
+
+
+        # DEFAULT G″ COLOR: RED
+        gpp_color = st.color_picker(
+            "G″ viscous color",
+            "#FF0000"
+        )
+
+
+        gp_legend = st.text_input(
+            "G′ legend name",
+            "G′"
+        )
+
+
+        gpp_legend = st.text_input(
+            "G″ legend name",
+            "G″"
+        )
+
+
+    # ========================================================
+    # FONT SETTINGS
+    # ========================================================
+
+    st.subheader(
+        "Font sizes"
+    )
+
+
+    font_col1, font_col2, font_col3, font_col4 = st.columns(4)
+
+
+    # DEFAULT = 15
+    with font_col1:
+
+        title_font_size = st.slider(
+            "Title font size",
+            min_value=8,
+            max_value=30,
+            value=15
+        )
+
+
+    # DEFAULT = 15
+    with font_col2:
+
+        label_font_size = st.slider(
+            "Axis-label font size",
+            min_value=8,
+            max_value=24,
+            value=15
+        )
+
+
+    # DEFAULT = 15
+    with font_col3:
+
+        tick_font_size = st.slider(
+            "Axis-number font size",
+            min_value=6,
+            max_value=20,
+            value=15
+        )
+
+
+    # DEFAULT = 15
+    with font_col4:
+
+        legend_font_size = st.slider(
+            "Legend font size",
+            min_value=6,
+            max_value=20,
+            value=15
+        )
+
+
+    # ========================================================
+    # ADVANCED SETTINGS
+    # ========================================================
+
+    with st.expander(
+        "Advanced plot settings"
+    ):
+
+
+        # DEFAULT LINE WIDTH = 3
+        line_width = st.slider(
+            "Line width",
+            min_value=0.5,
+            max_value=5.0,
+            value=3.0,
+            step=0.5
+        )
+
+
+        # DEFAULT MARKER SIZE = 7
+        marker_size = st.slider(
+            "Marker size",
+            min_value=2,
+            max_value=12,
+            value=7
+        )
+
+
+        custom_limits = st.checkbox(
+            "Set custom axis limits",
+            value=False
+        )
+
+
+        if custom_limits:
+
+            xmin_default = float(
+                df_plot[
+                    x_col
+                ].min()
+            )
+
+
+            xmax_default = float(
+                df_plot[
+                    x_col
+                ].max()
+            )
+
+
+            ymin_default = float(
+                min(
+                    df_plot[
+                        GP_COL
+                    ].min(),
+
+                    df_plot[
+                        GPP_COL
+                    ].min()
+                )
+            )
+
+
+            ymax_default = float(
+                max(
+                    df_plot[
+                        GP_COL
+                    ].max(),
+
+                    df_plot[
+                        GPP_COL
+                    ].max()
+                )
+            )
+
+
+            limit_col1, limit_col2 = st.columns(2)
+
+
+            with limit_col1:
+
+                xmin = st.number_input(
+                    "X minimum",
+                    value=xmin_default
+                )
+
+
+                xmax = st.number_input(
+                    "X maximum",
+                    value=xmax_default
+                )
+
+
+            with limit_col2:
+
+                ymin = st.number_input(
+                    "Y minimum",
+                    value=ymin_default
+                )
+
+
+                ymax = st.number_input(
+                    "Y maximum",
+                    value=ymax_default
+                )
+
+
+    # ========================================================
+    # LOG SCALE VALIDATION
+    # ========================================================
+
+    if x_scale == "Logarithmic":
+
+        if (
+            df_plot[x_col] <= 0
+        ).any():
+
+            st.error(
+                "The X-axis contains zero or negative values. "
+                "These values cannot be displayed on a "
+                "logarithmic scale."
+            )
+
+            st.stop()
+
+
+    if y_scale == "Logarithmic":
+
+        if (
+            (df_plot[GP_COL] <= 0).any()
+            or
+            (df_plot[GPP_COL] <= 0).any()
+        ):
+
+            st.error(
+                "G′ or G″ contains zero or negative values. "
+                "These values cannot be displayed on a "
+                "logarithmic scale."
+            )
+
+            st.stop()
+
+
+    # ========================================================
+    # CREATE FIGURE
+    # ========================================================
+
+    fig, ax = plt.subplots(
+        figsize=(8, 5.5)
+    )
+
+
+    # ========================================================
+    # MARKERS
+    # ========================================================
+
+    if show_markers:
+
+        gp_marker = "o"
+        gpp_marker = "s"
+
+    else:
+
+        gp_marker = None
+        gpp_marker = None
+
+
+    # ========================================================
+    # PLOT G PRIME
+    # ========================================================
+
+    ax.plot(
+        df_plot[x_col],
+        df_plot[GP_COL],
+
+        color=gp_color,
+
+        marker=gp_marker,
+
+        markersize=marker_size,
+
+        linewidth=line_width,
+
+        label=gp_legend
+    )
+
+
+    # ========================================================
+    # PLOT G DOUBLE PRIME
+    # ========================================================
+
+    ax.plot(
+        df_plot[x_col],
+        df_plot[GPP_COL],
+
+        color=gpp_color,
+
+        marker=gpp_marker,
+
+        markersize=marker_size,
+
+        linewidth=line_width,
+
+        label=gpp_legend
+    )
+
+
+    # ========================================================
+    # AXIS SCALE
+    # ========================================================
+
+    if x_scale == "Linear":
+
+        ax.set_xscale(
+            "linear"
+        )
+
+    else:
+
+        ax.set_xscale(
+            "log"
+        )
+
+
+    if y_scale == "Linear":
+
+        ax.set_yscale(
+            "linear"
+        )
+
+    else:
+
+        ax.set_yscale(
+            "log"
+        )
+
+
+    # ========================================================
+    # AXIS LABELS
+    # ========================================================
+
+    ax.set_xlabel(
+        x_label,
+        fontsize=label_font_size
+    )
+
+
+    ax.set_ylabel(
+        y_label,
+        fontsize=label_font_size
+    )
+
+
+    # ========================================================
+    # TITLE
+    # ========================================================
+
+    if show_title:
+
+        ax.set_title(
+            plot_title,
+            fontsize=title_font_size
+        )
+
+
+    # ========================================================
+    # AXIS NUMBERS
+    # ========================================================
+
+    ax.tick_params(
+        axis="both",
+        labelsize=tick_font_size,
+        direction="out"
+    )
+
+
+    # ========================================================
+    # LEGEND
+    # ========================================================
+
+    ax.legend(
+        frameon=False,
+        fontsize=legend_font_size
+    )
+
+
+    # ========================================================
+    # GRID
+    # ========================================================
+
+    if show_grid:
+
+        ax.grid(
+            True,
+            which="both",
+            alpha=0.25
+        )
+
+
+    # ========================================================
+    # CUSTOM AXIS LIMITS
+    # ========================================================
+
+    if custom_limits:
+
+        valid_limits = True
+
+
+        if xmax <= xmin:
+
+            st.warning(
+                "X maximum must be greater "
+                "than X minimum."
+            )
+
+            valid_limits = False
+
+
+        if ymax <= ymin:
+
+            st.warning(
+                "Y maximum must be greater "
+                "than Y minimum."
+            )
+
+            valid_limits = False
+
+
+        if (
+            x_scale == "Logarithmic"
+            and xmin <= 0
+        ):
+
+            st.warning(
+                "X minimum must be greater "
+                "than zero for a logarithmic axis."
+            )
+
+            valid_limits = False
+
+
+        if (
+            y_scale == "Logarithmic"
+            and ymin <= 0
+        ):
+
+            st.warning(
+                "Y minimum must be greater "
+                "than zero for a logarithmic axis."
+            )
+
+            valid_limits = False
+
+
+        if valid_limits:
+
+            ax.set_xlim(
+                xmin,
+                xmax
+            )
+
+
+            ax.set_ylim(
+                ymin,
+                ymax
+            )
+
+
+    # ========================================================
+    # FIGURE STYLE
+    # ========================================================
+
+    ax.spines[
+        "top"
+    ].set_visible(False)
+
+
+    ax.spines[
+        "right"
+    ].set_visible(False)
+
+
+    fig.tight_layout()
+
+
+    # ========================================================
+    # DISPLAY PLOT
+    # ========================================================
+
+    st.subheader(
+        "Rheology plot"
+    )
+
+
+    st.pyplot(
+        fig,
+        use_container_width=False
+    )
+
+
+    # ========================================================
+    # DOWNLOAD PLOT
+    # ========================================================
+
+    png_buffer = create_png(
+        fig
+    )
+
+
+    st.download_button(
+        label="Download plot as PNG (300 dpi)",
+        data=png_buffer,
+        file_name=output_filename,
+        mime="image/png"
+    )
+
+
+    # ========================================================
+    # DOWNLOAD CLEANED DATA
+    # ========================================================
+
+    export_df = df_plot[
+        [
+            x_col,
+            GP_COL,
+            GPP_COL
+        ]
+    ].copy()
+
+
+    export_df.columns = [
+        x_label_default,
+        "G_prime_Pa",
+        "G_double_prime_Pa"
+    ]
+
+
+    cleaned_csv = (
+        export_df
+        .to_csv(index=False)
+        .encode("utf-8")
+    )
+
+
+    st.download_button(
+        label="Download cleaned data as CSV",
+        data=cleaned_csv,
+        file_name="cleaned_rheology_data.csv",
+        mime="text/csv"
+    )
+
+
+    # Free Matplotlib memory
+    plt.close(fig)
