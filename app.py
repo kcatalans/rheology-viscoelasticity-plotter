@@ -872,14 +872,14 @@ if uploaded_file is not None:
         # DEFAULT G′ COLOR: BLUE
         gp_color = st.color_picker(
             "G′ elastic color",
-            "#0000FF"
+            "#3e4fa1"
         )
 
 
         # DEFAULT G″ COLOR: RED
         gpp_color = st.color_picker(
             "G″ viscous color",
-            "#FF0000"
+            "#d20b4e"
         )
 
 
