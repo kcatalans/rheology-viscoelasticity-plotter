@@ -1293,7 +1293,7 @@ if uploaded_file is not None:
 
 
         if (
-            y_scale == "Logarithmic"
+            y_scale == "Linear"
             and ymin <= 0
         ):
 
