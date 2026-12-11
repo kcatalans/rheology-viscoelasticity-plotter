@@ -1165,13 +1165,13 @@ if uploaded_file is not None:
     if x_scale == "Linear":
 
         ax.set_xscale(
-            "Logarithmic"
+            "log"
         )
 
     else:
 
         ax.set_xscale(
-            "log"
+            "linear"
         )
 
 
